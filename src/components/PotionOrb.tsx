@@ -173,6 +173,8 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
     newPalette: ReturnType<typeof paletteToRgb>;
     lastOverlayHoverX: number | null;
     splashCooldown: number;
+    isHovered: boolean;
+    ringOpacity: number;
   } | null>(null);
 
   if (!stateRef.current) {
@@ -217,6 +219,8 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       newPalette: initialRgb,
       lastOverlayHoverX: null,
       splashCooldown: 0,
+      isHovered: false,
+      ringOpacity: 0,
     };
   }
 
@@ -494,12 +498,15 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       ctx.arc(cx, cy + orbRadius * 0.25, orbRadius * 1.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Optional crisp outer progress ring for tiny floating orb mode
-      if (showRing) {
+      // Smoothly reveal the outer circumference progress ring only on hover
+      const targetRingOpacity = showRing && s.isHovered ? 1 : 0;
+      s.ringOpacity += (targetRingOpacity - s.ringOpacity) * Math.min(1, dt * 11);
+
+      if (showRing && s.ringOpacity > 0.01) {
         const ringR = orbRadius + Math.max(4 * dpr, pixelSize * 0.048);
         const lineW = Math.max(2 * dpr, pixelSize * 0.024);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.14 * s.ringOpacity).toFixed(3)})`;
         ctx.lineWidth = lineW;
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
@@ -508,7 +515,7 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
         if (prog > 0.002) {
           const startAng = -Math.PI / 2;
           const endAng = startAng + clamp(prog, 0, 1) * Math.PI * 2;
-          ctx.strokeStyle = rgba(curBright, 0.92);
+          ctx.strokeStyle = rgba(curBright, 0.92 * s.ringOpacity);
           ctx.lineCap = 'round';
           ctx.lineWidth = lineW * 1.15;
           ctx.beginPath();
@@ -888,10 +895,18 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [externalCanvasRef, impulseRef]);
 
+  const handlePointerEnter = () => {
+    if (stateRef.current) {
+      stateRef.current.isHovered = true;
+    }
+  };
+
   // Tactile hover wake ripple across the liquid surface
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = stateRef.current;
-    if (!s || s.currentFill < 0.05) return;
+    if (!s) return;
+    s.isHovered = true;
+    if (s.currentFill < 0.05) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     if (s.lastOverlayHoverX !== null) {
@@ -907,6 +922,7 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
 
   const handlePointerLeave = () => {
     if (stateRef.current) {
+      stateRef.current.isHovered = false;
       stateRef.current.lastOverlayHoverX = null;
     }
   };
@@ -917,6 +933,7 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       width={Math.round(size * 2)}
       height={Math.round(size * 2)}
       style={{ width: size, height: size }}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={onClick}
