@@ -1,0 +1,6 @@
+{
+  "name": "Phial",
+  "description": "A compact always-on-top focus timer with a glass orb that fills with swirling potion colors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

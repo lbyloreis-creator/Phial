@@ -1,0 +1,13 @@
+{
+  "name": "phial-desktop-orb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free frameless transparent always-on-top desktop launcher for Phial",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
