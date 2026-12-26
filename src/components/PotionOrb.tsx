@@ -523,18 +523,19 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
       ctx.clip();
 
-      // Empty smoked glass interior base
+      // Truly transparent blown-glass interior so desktop/content shows right through
       const glassBg = ctx.createRadialGradient(
         cx - orbRadius * 0.28,
         cy - orbRadius * 0.32,
-        orbRadius * 0.08,
+        orbRadius * 0.06,
         cx,
         cy,
-        orbRadius * 1.05
+        orbRadius * 1.02
       );
-      glassBg.addColorStop(0, '#2a2b32');
-      glassBg.addColorStop(0.55, '#17181d');
-      glassBg.addColorStop(1, '#0b0c10');
+      glassBg.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+      glassBg.addColorStop(0.55, 'rgba(220, 232, 255, 0.02)');
+      glassBg.addColorStop(0.86, 'rgba(20, 24, 34, 0.09)');
+      glassBg.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
       ctx.fillStyle = glassBg;
       ctx.fillRect(cx - orbRadius, cy - orbRadius, orbRadius * 2, orbRadius * 2);
 
@@ -581,9 +582,9 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
         ctx.closePath();
 
         const backGrad = ctx.createLinearGradient(cx, baseSurfaceY - orbRadius * 0.12, cx, cy + orbRadius);
-        backGrad.addColorStop(0, rgba(curBright, 0.58));
-        backGrad.addColorStop(0.35, rgba(curMid, 0.65));
-        backGrad.addColorStop(1, rgba(curDeep, 0.92));
+        backGrad.addColorStop(0, rgba(curBright, 0.42));
+        backGrad.addColorStop(0.38, rgba(curMid, 0.5));
+        backGrad.addColorStop(1, rgba(curDeep, 0.72));
         ctx.fillStyle = backGrad;
         ctx.fill();
       }
@@ -603,16 +604,16 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
         ctx.closePath();
         ctx.clip();
 
-        // Rich vertical jewel-toned liquid gradient
+        // Luminous translucent jewel-toned liquid gradient
         const liquidGrad = ctx.createLinearGradient(
           cx - orbRadius * 0.25,
           Math.min(baseSurfaceY, cy - orbRadius * 0.2),
           cx + orbRadius * 0.25,
           cy + orbRadius
         );
-        liquidGrad.addColorStop(0, rgba(curBright, 0.9));
-        liquidGrad.addColorStop(0.38, rgba(curMid, 0.96));
-        liquidGrad.addColorStop(1, rgba(curDeep, 1));
+        liquidGrad.addColorStop(0, rgba(curBright, 0.76));
+        liquidGrad.addColorStop(0.4, rgba(curMid, 0.84));
+        liquidGrad.addColorStop(1, rgba(curDeep, 0.9));
         ctx.fillStyle = liquidGrad;
         ctx.fillRect(cx - orbRadius, cy - orbRadius, orbRadius * 2, orbRadius * 2);
 
@@ -802,15 +803,15 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       const fresnel = ctx.createRadialGradient(
         cx,
         cy,
-        orbRadius * 0.74,
+        orbRadius * 0.72,
         cx,
         cy,
         orbRadius
       );
       fresnel.addColorStop(0, 'rgba(255,255,255,0)');
-      fresnel.addColorStop(0.75, rgba(curBright, 0.14));
-      fresnel.addColorStop(0.95, 'rgba(255,255,255,0.22)');
-      fresnel.addColorStop(1, 'rgba(255,255,255,0.45)');
+      fresnel.addColorStop(0.7, rgba(curBright, 0.08 * Math.max(0.25, s.currentFill)));
+      fresnel.addColorStop(0.92, 'rgba(255,255,255,0.24)');
+      fresnel.addColorStop(1, 'rgba(255,255,255,0.58)');
       ctx.fillStyle = fresnel;
       ctx.beginPath();
       ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
@@ -821,23 +822,23 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       ctx.translate(cx - orbRadius * 0.36, cy - orbRadius * 0.38);
       ctx.rotate(-0.68);
       const specGrad = ctx.createLinearGradient(0, -orbRadius * 0.14, 0, orbRadius * 0.16);
-      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.68)');
-      specGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.22)');
+      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      specGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.28)');
       specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = specGrad;
       ctx.beginPath();
-      ctx.ellipse(0, 0, orbRadius * 0.29, orbRadius * 0.125, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, orbRadius * 0.3, orbRadius * 0.125, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       // Crisp secondary top-left glint dot
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.beginPath();
       ctx.arc(cx - orbRadius * 0.56, cy - orbRadius * 0.12, Math.max(1.2, orbRadius * 0.045), 0, Math.PI * 2);
       ctx.fill();
 
       // Delicate bottom-right warm bounce arc
-      ctx.strokeStyle = rgba(curShimmer, 0.42);
+      ctx.strokeStyle = rgba(curShimmer, 0.52);
       ctx.lineWidth = Math.max(1, orbRadius * 0.032);
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -845,17 +846,24 @@ export const PotionOrb: React.FC<PotionOrbProps> = ({
       ctx.stroke();
 
       // Subtle inner upper glass rim sheen
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.lineWidth = Math.max(0.8, orbRadius * 0.018);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = Math.max(0.8, orbRadius * 0.02);
       ctx.beginPath();
-      ctx.arc(cx, cy, orbRadius * 0.96, -0.82 * Math.PI, -0.22 * Math.PI);
+      ctx.arc(cx, cy, orbRadius * 0.955, -0.82 * Math.PI, -0.22 * Math.PI);
       ctx.stroke();
 
       ctx.restore(); // End sphere clip
 
-      // Crisp outer hairline glass contour
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-      ctx.lineWidth = Math.max(1, dpr * (isTiny ? 1 : 1.1));
+      // Subtle dark outer refraction line (keeps clear glass visible over white backgrounds too)
+      ctx.strokeStyle = 'rgba(10, 14, 24, 0.28)';
+      ctx.lineWidth = Math.max(1.5, dpr * (isTiny ? 1.8 : 2.1));
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbRadius + dpr * 0.6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Crisp outer crystal glass rim contour
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = Math.max(1, dpr * (isTiny ? 1.05 : 1.15));
       ctx.beginPath();
       ctx.arc(cx, cy, orbRadius, 0, Math.PI * 2);
       ctx.stroke();
