@@ -118,6 +118,39 @@ class PotionSoundEngine {
       overtone.stop(t + 0.7);
     });
   }
+
+  /** Soft lantern bell + airy shimmer for clearing fog on Lantern Island */
+  public playFogReveal(muted: boolean, rarity: 'common' | 'uncommon' | 'rare' | 'mythic') {
+    if (muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const chords: Record<typeof rarity, number[]> = {
+      common: [392.0, 523.25],
+      uncommon: [440.0, 554.37, 659.25],
+      rare: [493.88, 659.25, 739.99, 987.77],
+      mythic: [523.25, 659.25, 783.99, 987.77, 1318.51],
+    };
+
+    const notes = chords[rarity];
+    notes.forEach((freq, i) => {
+      const t = now + i * 0.09;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = rarity === 'common' ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(rarity === 'mythic' ? 0.065 : 0.048, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (rarity === 'mythic' ? 1.85 : 1.05));
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + (rarity === 'mythic' ? 1.9 : 1.1));
+    });
+  }
 }
 
 export const soundEngine = new PotionSoundEngine();

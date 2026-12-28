@@ -20,6 +20,7 @@ import {
 import { TinyMiniOrb } from './components/TinyMiniOrb';
 import { DesktopFloatingOrb } from './components/DesktopFloatingOrb';
 import { PotionShelf } from './components/PotionShelf';
+import { LanternIsland } from './components/LanternIsland';
 import {
   generateCustomBrew,
   pickRandomPotion,
@@ -34,7 +35,7 @@ import {
   saveSettings,
 } from './lib/storage';
 
-type ViewTab = 'timer' | 'shelf';
+type ViewTab = 'timer' | 'island' | 'shelf';
 type OrbDisplaySize = 'desk' | 'tiny';
 
 interface DocumentPictureInPictureAPI {
@@ -457,6 +458,24 @@ export default function App() {
             type="button"
             onClick={() => {
               setFloatingTinyOnly(false);
+              setView('island');
+            }}
+            className={`relative py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              view === 'island' && !floatingTinyOnly
+                ? 'text-white'
+                : 'text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            Island
+            {view === 'island' && !floatingTinyOnly && (
+              <span className="absolute inset-x-0 -bottom-[19px] h-[1.5px] bg-[#fbbf72]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFloatingTinyOnly(false);
               setView('shelf');
             }}
             className={`relative py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
@@ -521,6 +540,8 @@ export default function App() {
               Restore full view
             </button>
           </div>
+        ) : view === 'island' ? (
+          <LanternIsland muted={muted} />
         ) : view === 'shelf' ? (
           <PotionShelf
             potions={savedPotions}
